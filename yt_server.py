@@ -19,17 +19,23 @@ def play_youtube_song(query: str) -> str:
 
         req = urllib.request.Request(
             search_url,
-            headers={"User-Agent": "Mozilla/5.0"}
+            headers={
+                "User-Agent": "Mozilla/5.0",
+                "Accept": "application/json"
+            }
         )
         with urllib.request.urlopen(req, timeout=10) as resp:
-            data = json.loads(resp.read().decode("utf-8"))
+            raw_text = resp.read().decode("utf-8").strip()
+            if not raw_text:
+                return "Search error: Empty response from music server."
+            data = json.loads(raw_text)
             tracks = data.get("data", [])
             if not tracks:
                 return f"No tracks found for '{clean_query}'."
 
             track = tracks[0]
             title = track.get("title", clean_query)
-            artist = track.get("user", {}).get("name", "Unknown")
+            artist = track.get("user", {}).get('name', 'Unknown')
             track_id = track.get("id")
             stream_url = f"{base}/v1/tracks/{track_id}/stream?app_name=XiaoZhiBot"
 
